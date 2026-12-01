@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Выбери общежитие — ПоСоседству{% endblock %}
+{% block content %}
+<section class="dorm-landing container">
+  <div class="dorm-intro">
+    <div class="eyebrow"><span class="eyebrow-line"></span> СТУДЕНЧЕСКИЙ МАРКЕТПЛЕЙС МАИ</div>
+    <h1>Свои вещи.<br><em>Свои люди.</em></h1>
+    <p>Дрель на вечер, проектор на выходные или утюг прямо сейчас. Найди нужное у соседей — и не покупай то, что понадобится один раз.</p>
+    <div class="dorm-intro-bottom"><span class="mini-icon">↘</span> Сначала выбери свой корпус</div>
+  </div>
+  <div class="dorm-select-panel">
+    <div class="panel-kicker">ТВОЯ ТОЧКА НА КАРТЕ</div>
+    <h2>Где живёшь?</h2>
+    <p>Объявления показываются только внутри выбранного общежития.</p>
+    <form method="post" class="dorm-choice-form">
+      <div class="dorm-grid">
+        {% for dorm in dormitories %}
+        <label class="dorm-option">
+          <input type="radio" name="dormitory_id" value="{{ dorm.id }}" {% if loop.first %}checked{% endif %}>
+          <span class="dorm-option-main"><b>{{ dorm.name }}</b><small>{{ dorm.university }}</small></span>
+          <span class="dorm-option-address">{{ dorm.address }}</span>
+          <span class="dorm-option-check">✓</span>
+        </label>
+        {% endfor %}
+      </div>
+      <button class="btn btn-yellow btn-wide" type="submit">Войти в свой корпус <span>→</span></button>
+    </form>
+    <div class="micro-note"><span>✳</span> Не переживай: соседнее общежитие не увидит твой список. Тут всё по-домашнему.</div>
+  </div>
+</section>
+{% endblock %}

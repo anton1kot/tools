@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171717">
+  <meta name="description" content="ПоСоседству — аренда вещей и инструментов между студентами общежитий МАИ.">
+  <title>{% block title %}ПоСоседству — бери, делись, экономь{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/brand-mark.svg') }}">
+  <link rel="icon" type="image/png" sizes="128x128" href="{{ url_for('static', filename='img/brand-mark.png') }}">
+  <link rel="shortcut icon" href="{{ url_for('static', filename='img/brand-mark.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/brand-mark.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="top-strip"><span class="top-strip-dot"></span> Соседская взаимопомощь в действии <span class="top-strip-note">Без комиссий. Без лишней бюрократии. Почти без драм.</span></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('index') if current_dorm else url_for('choose_dorm') }}" aria-label="ПоСоседству — главная">
+        <span class="brand-mark"><img src="{{ url_for('static', filename='img/brand-mark.svg') }}" alt="" width="42" height="42"></span>
+        <span class="brand-word">По<span>Соседству</span><small>БЕРИ. ДЕЛИСЬ. ЭКОНОМЬ.</small></span>
+      </a>
+      {% if current_dorm %}
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Объявления</a>
+        <a href="{{ url_for('new_listing') }}" class="{% if request.endpoint == 'new_listing' %}active{% endif %}">Разместить</a>
+        <a href="{{ url_for('my_listings') }}" class="{% if request.endpoint in ['my_listings','edit_listing'] %}active{% endif %}">Мои объявления</a>
+        <a href="{{ url_for('contract_page') }}" class="{% if request.endpoint == 'contract_page' %}active{% endif %}">Договор</a>
+      </nav>
+      {% endif %}
+      <div class="header-actions">
+        {% if current_dorm %}
+          <form method="post" action="{{ url_for('change_dorm') }}"><button class="dorm-switch" type="submit"><span class="dorm-pin">⌖</span><span>{{ current_dorm.name }}</span><span class="chevron">⌄</span></button></form>
+        {% endif %}
+        <a class="support-link" href="{{ url_for('support') }}"><span>?</span> Поддержка</a>
+        <button class="mobile-menu" type="button" aria-label="Открыть меню" aria-expanded="false"><i></i><i></i><i></i></button>
+      </div>
+    </div>
+    {% if current_dorm %}<div class="mobile-nav container">
+      <a href="{{ url_for('index') }}">Объявления</a><a href="{{ url_for('new_listing') }}">Разместить</a><a href="{{ url_for('my_listings') }}">Мои объявления</a><a href="{{ url_for('contract_page') }}">Договор</a><a href="{{ url_for('support') }}">Поддержка</a>
+    </div>{% endif %}
+  </header>
+
+  <main class="page-main">
+    <div class="container flash-wrap">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}" role="status">{{ message }}<button type="button" class="flash-close" aria-label="Закрыть">×</button></div>
+        {% endfor %}
+      {% endwith %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand-col">
+        <a class="brand brand-footer" href="{{ url_for('index') if current_dorm else url_for('choose_dorm') }}"><span class="brand-mark"><img src="{{ url_for('static', filename='img/brand-mark.svg') }}" alt="" width="42" height="42"></span><span class="brand-word">По<span>Соседству</span><small>БЕРИ. ДЕЛИСЬ. ЭКОНОМЬ.</small></span></a>
+        <p>Не обязательно покупать дрель ради одной полки. Спроси у соседа — он, возможно, тоже ищет повод познакомиться.</p>
+      </div>
+      <div class="footer-links"><strong>Навигация</strong><a href="{{ url_for('index') }}">Доска объявлений</a><a href="{{ url_for('new_listing') }}">Разместить вещь</a><a href="{{ url_for('my_listings') }}">Мои объявления</a></div>
+      <div class="footer-links"><strong>Полезное</strong><a href="{{ url_for('contract_page') }}">Договор аренды</a><a href="{{ url_for('support') }}">Поддержка</a><a href="{{ url_for('choose_dorm') }}">Выбрать общежитие</a></div>
+      <div class="footer-sticker"><span>ПоСоседству —</span><b>это новый<br>маркетплейс.</b><i>✳</i></div>
+    </div>
+    <div class="container footer-bottom"><span>© {{ year }} ПоСоседству. Сделано с заботой о студенческом бюджете.</span><span>Бери. Делись. Экономь. <b>✳</b></span></div>
+  </footer>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

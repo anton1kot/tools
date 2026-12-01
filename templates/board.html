@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Объявления — {{ current_dorm.name }} · ПоСоседству{% endblock %}
+{% block content %}
+<section class="hero container">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="eyebrow-line"></span> СОСЕДСКИЙ ОБМЕН МАИ</div>
+    <h1>Нужно что-то?<br><em>Оно уже рядом.</em></h1>
+    <p>Арендуй полезные вещи у соседей по общежитию. А когда твоя дрель простаивает — дай ей вторую жизнь.</p>
+    <div class="hero-actions"><a class="btn btn-yellow" href="{{ url_for('new_listing') }}">+ Разместить вещь</a><a class="text-action" href="#board">Смотреть объявления <span>↓</span></a></div>
+    <div class="hero-social-proof"><div class="avatar-stack"><i>А</i><i>М</i><i>И</i><i>+</i></div><span>Соседи помогают соседям.<br><b>И это не только про соль.</b></span></div>
+  </div>
+  <div class="hero-art" aria-label="Иллюстрация инструментов">
+    <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+    <div class="hero-art-card art-card-top"><span>01 / НАЙДИ</span><b>Вещь рядом</b><i>⌕</i></div>
+    <div class="hero-tool-circle"><img src="{{ url_for('static', filename='img/brand-mark.svg') }}" alt="ПоСоседству" width="148" height="148"></div>
+    <div class="hero-art-card art-card-bottom"><span>02 / ПОДЕЛИСЬ</span><b>И сэкономь</b><i>✳</i></div>
+    <div class="hero-sticker">Меньше покупок.<br><b>Больше соседства.</b></div>
+  </div>
+</section>
+<section class="quick-stats container">
+  <div><b>{{ total }}</b><span>активных объявлений<br>в твоём корпусе</span></div>
+  <div><b>0 ₽</b><span>комиссия сервиса<br>за размещение</span></div>
+  <div><b>1 чат</b><span>и вы уже договорились<br>напрямую</span></div>
+  <div class="stat-note">Сервис не бронирует вещи и не принимает оплату — вы договариваетесь сами.</div>
+</section>
+<section class="board-section container" id="board">
+  <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ДОСКА ОБЪЯВЛЕНИЙ</div><h2>Что ищем <em>сегодня?</em></h2></div><a href="{{ url_for('new_listing') }}" class="outline-btn">У тебя есть вещь? <span>+</span></a></div>
+  <form method="get" class="filter-panel">
+    <label class="search-field"><span>⌕</span><input type="search" name="q" value="{{ q }}" placeholder="Например, дрель, фен или спасение перед дедлайном..."><kbd>⌕</kbd></label>
+    <label class="filter-select"><small>КАТЕГОРИЯ</small><select name="category"><option value="">Все категории</option>{% for cat in categories %}<option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}</select></label>
+    <label class="filter-select"><small>ЦЕНА</small><select name="price"><option value="">Любая</option><option value="free" {% if price_filter == 'free' %}selected{% endif %}>Бесплатно</option><option value="paid" {% if price_filter == 'paid' %}selected{% endif %}>Платно</option></select></label>
+    <label class="filter-select"><small>СОРТИРОВКА</small><select name="sort"><option value="new" {% if sort == 'new' %}selected{% endif %}>Сначала новые</option><option value="cheap" {% if sort == 'cheap' %}selected{% endif %}>Сначала дешевле</option><option value="expensive" {% if sort == 'expensive' %}selected{% endif %}>Сначала дороже</option></select></label>
+    <button class="filter-submit" type="submit">Найти <span>→</span></button>
+  </form>
+  <div class="listing-meta"><span><b>{{ listings|length }}</b> {{ 'объявлений' if listings|length not in [1,2,3,4] else 'объявления' if listings|length > 1 else 'объявление' }} по запросу</span><span class="meta-dorm">⌖ {{ current_dorm.name }} · МАИ</span></div>
+  {% if listings %}
+  <div class="listing-grid">
+    {% for item in listings %}
+    <a class="listing-card" href="{{ url_for('listing_detail', listing_id=item.id) }}">
+      <div class="listing-photo {% if not item.image_filename %}photo-placeholder{% endif %}">
+        {% if item.image_filename %}<img src="{{ url_for('uploaded_file', filename=item.image_filename) }}" alt="{{ item.title }}" loading="lazy">{% else %}<span class="placeholder-mark">{% if item.category == 'Инструменты' %}⚒{% elif item.category == 'Бытовая техника' %}⌁{% elif item.category == 'Электроника' %}▣{% elif item.category == 'Спорт и отдых' %}◉{% else %}✳{% endif %}</span><small>Фото от соседа скоро появится</small>{% endif %}
+        <span class="photo-tag">{{ item.category }}</span><span class="photo-arrow">↗</span>
+      </div>
+      <div class="listing-card-body"><div class="card-title-line"><h3>{{ item.title }}</h3><span class="card-dot"></span></div><p>{{ item.description|truncate(92, True, '…') }}</p><div class="card-contact">↗ {{ item.contacts|replace('\n', ' ')|truncate(48, True, '…') }}</div><div class="card-footer"><div class="card-owner"><span class="owner-avatar">{{ item.owner_name[:1]|upper }}</span><span>{{ item.owner_name }}{% if item.room_number %}<small>комн. {{ item.room_number }}</small>{% endif %}</span></div><div class="card-price">{% if item.is_free %}<b>Бесплатно</b>{% else %}<b>{{ item.price_amount|money }} ₽</b><small>{{ price_units[item.price_unit] }}</small>{% endif %}</div></div></div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-board"><div class="empty-illustration">✳</div><h3>Пока тихо, как в читальном зале.</h3><p>Здесь появятся объявления твоих соседей. А можешь стать первым и положить начало доброй традиции.</p><a href="{{ url_for('new_listing') }}" class="btn btn-yellow">Разместить первое объявление →</a></div>
+  {% endif %}
+</section>
+{% endblock %}

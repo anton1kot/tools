@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.title }} — ПоСоседству{% endblock %}
+{% block content %}
+<section class="container detail-page">
+  <a class="back-link" href="{{ url_for('index') }}">← Назад к объявлениям</a>
+  {% if created_access %}
+  <div class="access-notice" data-save-token data-listing-id="{{ item.id }}" data-token="{{ created_access.token }}">
+    <div class="access-notice-icon">✓</div><div class="access-notice-copy"><b>Объявление опубликовано!</b><p>Мы сохранили доступ к нему в этом браузере. На всякий случай сохрани код управления — он пригодится на другом устройстве.</p><code id="created-token">{{ created_access.token }}</code><small>ID объявления: #{{ item.id }}</small></div><button class="copy-token" type="button" data-copy="#created-token">Скопировать код</button>
+  </div>
+  {% endif %}
+  <div class="detail-layout">
+    <div class="detail-media">{% if item.image_filename %}<img src="{{ url_for('uploaded_file', filename=item.image_filename) }}" alt="{{ item.title }}">{% else %}<div class="detail-placeholder"><span>✳</span><b>Сосед пока не добавил фото</b><small>Но вещь уже ждёт нового приключения</small></div>{% endif %}</div>
+    <div class="detail-info">
+      <div class="eyebrow"><span class="eyebrow-line"></span> {{ item.category|upper }}</div>
+      <h1>{{ item.title }}</h1>
+      <div class="detail-price">{% if item.is_free %}<b>Бесплатно</b>{% else %}<b>{{ item.price_amount|money }} ₽</b><span>{{ price_units[item.price_unit] }}</span>{% endif %}</div>
+      <div class="detail-separator"></div>
+      <h3>О вещи</h3><p class="detail-description">{{ item.description }}</p>
+      <div class="detail-facts"><div><small>ОБЩЕЖИТИЕ</small><b>{{ current_dorm.name }} · МАИ</b></div>{% if item.room_number %}<div><small>ГДЕ ИСКАТЬ</small><b>Комната {{ item.room_number }}</b></div>{% endif %}{% if item.deposit_amount %}<div><small>ЗАЛОГ</small><b>{{ item.deposit_amount|money }} ₽</b></div>{% endif %}</div>
+      <div class="seller-card"><div class="seller-avatar">{{ item.owner_name[:1]|upper }}</div><div><small>ОБЪЯВЛЕНИЕ ОТ</small><b>{{ item.owner_name }}</b><span>Сосед по общежитию</span></div></div>
+      <div class="contact-box"><div class="contact-heading"><b>Связаться с владельцем</b><span>↗</span></div><p>{{ item.contacts }}</p><small>Договоритесь о времени и условиях напрямую. Сервис не бронирует вещь.</small></div>
+      <div class="detail-updated">Объявление обновлено {{ item.updated_at.strftime('%d.%m.%Y') }}</div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>document.addEventListener('DOMContentLoaded',()=>{const el=document.querySelector('[data-save-token]');if(el){const id=el.dataset.listingId,token=el.dataset.token;try{const key='pososedstvu_owner_tokens';const data=JSON.parse(localStorage.getItem(key)||'{}');data[id]=token;localStorage.setItem(key,JSON.stringify(data));}catch(e){console.warn('Не удалось сохранить код в браузере',e);}}});</script>{% endblock %}

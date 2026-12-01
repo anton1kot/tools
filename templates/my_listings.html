@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Мои объявления — ПоСоседству{% endblock %}
+{% block content %}
+<section class="container my-page">
+  <div class="page-title-row"><div><div class="eyebrow"><span class="eyebrow-line"></span> ТВОЯ ПОЛКА</div><h1>Мои <em>объявления.</em></h1><p>Обновляй цену, описание и фото. Или поставь публикацию на паузу, пока вещь занята.</p></div><a class="btn btn-yellow" href="{{ url_for('new_listing') }}">+ Новое объявление</a></div>
+  <div class="my-listings-root" id="my-listings-root">
+    <div class="loading-state"><span class="loader"></span><b>Собираем твою полку…</b></div>
+  </div>
+  <div class="restore-box"><div class="restore-illustration">⌘</div><div class="restore-copy"><div class="eyebrow">ВОССТАНОВИТЬ ДОСТУП</div><h2>Сменил браузер или устройство?</h2><p>Добавь объявление по ID и коду управления, который мы показали после публикации. Код хранится только у тебя.</p></div><form id="restore-form" class="restore-form"><label>ID объявления<input name="id" type="number" min="1" placeholder="Например, 24" required></label><label>Код управления<input name="token" type="password" placeholder="Вставь сохранённый код" required></label><button class="btn btn-dark" type="submit">Добавить на полку →</button><div class="restore-response" id="restore-response"></div></form></div>
+  <div class="privacy-footnote">🔐 Коды редактирования не видны другим пользователям. Не отправляй их в общий чат и не публикуй вместе с объявлением.</div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/my-listings.js') }}"></script>{% endblock %}
